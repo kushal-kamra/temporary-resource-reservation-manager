@@ -144,6 +144,10 @@ class ReservationManager {
         while (minExpiredAt.expiryAt <= now) {
             this.reservations.resMinHeap.extractMin();
 
+            if (minExpiredAt.version === this.reservations.get(minExpiredAt.resourceId.version)) {
+                this.reservations.delete(resourceId);
+            }
+
             minExpiredAt = this.reservations.resMinHeap.peek();
         }
     }
