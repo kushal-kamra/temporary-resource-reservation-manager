@@ -150,7 +150,7 @@ class ReservationManager {
         }
 
         if (this.resMinHeap.heap.length > 2 * this.reservations.size) {
-            this._rebuildHeap();
+            this._rebuildHeap(now);
         }
     }
 
@@ -171,10 +171,16 @@ class ReservationManager {
         return reservation;
     }
 
-    _rebuildHeap() {
+    _rebuildHeap(now) {
         const newHeap = new MinHeap();
 
         for (const [resourceId, reservation] of this.reservations) {
+            if (reservation.expiryAt <= now) {
+                this.reservations.delete(resourceId);
+
+                continue;
+            }
+            
             newHeap.insert({
                 resourceId: resourceId,
                 expiryAt: reservation.expiryAt,
