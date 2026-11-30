@@ -36,11 +36,11 @@ class MinHeap {
     insert(entry) {
         this.heap.push(entry);
 
-        this.heap.bubbleUp(this.heap.length - 1);
+        this.bubbleUp(this.heap.length - 1);
     }
 
     bubbleDown(index) {
-        while (this.getLeftChildIndex(index) < (this.heap.length - 1)) {
+        while (this.getLeftChildIndex(index) < this.heap.length) {
             let leftChildIndex = this.getLeftChildIndex(index);
             let rightChildIndex = this.getRightChildIndex(index);
 
@@ -50,7 +50,7 @@ class MinHeap {
                 smallerChildIndex = rightChildIndex;
             }
 
-            if (this.heap[index].expiryAt < this.heap[smallerChildIndex].expiryAt) {
+            if (this.heap[index].expiryAt <= this.heap[smallerChildIndex].expiryAt) {
                 break;
             }
 
@@ -102,7 +102,7 @@ class ReservationManager {
             version: current_verion
         })
 
-        this.reservations.resMinHeap.insert({
+        this.resMinHeap.insert({
             resourceId,
             expiryAt,
             version: current_verion
@@ -139,16 +139,16 @@ class ReservationManager {
     }
 
     _cleanupExpired(now) {
-        let minExpiredAt = this.reservations.resMinHeap.peek();
+        let minExpiredAt = this.resMinHeap.peek();
 
-        while (minExpiredAt.expiryAt <= now) {
-            this.reservations.resMinHeap.extractMin();
+        while (minExpiredAt && minExpiredAt.expiryAt <= now) {
+            this.resMinHeap.extractMin();
 
-            if (minExpiredAt.version === this.reservations.get(minExpiredAt.resourceId.version)) {
-                this.reservations.delete(resourceId);
+            if (minExpiredAt.version === this.reservations.get(minExpiredAt.resourceId).version) {
+                this.reservations.delete(minExpiredAt.resourceId);
             }
 
-            minExpiredAt = this.reservations.resMinHeap.peek();
+            minExpiredAt = this.resMinHeap.peek();
         }
     }
 
