@@ -140,16 +140,17 @@ class ReservationManager {
 
     _cleanupExpired(now) {
 
-        if (this.resMinHeap.heap.length > 2 * this.reservations.size) {
-            this._rebuildHeap();
-        }
-
         while (this.resMinHeap.peek() && this.resMinHeap.peek().expiryAt <= now) {
             const expiredReservation = this.resMinHeap.extractMin();
+            const reservation = this.reservations.get(expiredReservation.resourceId);
 
-            if (expiredReservation.version === this.reservations.get(expiredReservation.resourceId).version) {
+            if (reservation && expiredReservation.version === reservation.version) {
                 this.reservations.delete(expiredReservation.resourceId);
             }
+        }
+
+        if (this.resMinHeap.heap.length > 2 * this.reservations.size) {
+            this._rebuildHeap();
         }
     }
 
@@ -173,9 +174,9 @@ class ReservationManager {
     _rebuildHeap() {
         const newHeap = new MinHeap();
 
-        for (const reservation of this.reservations) {
+        for (const [resourceId, reservation] of this.reservations) {
             newHeap.insert({
-                resourceId: reservation.resourceId,
+                resourceId: resourceId,
                 expiryAt: reservation.expiryAt,
                 version: reservation.version
             })
