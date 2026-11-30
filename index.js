@@ -42,10 +42,22 @@ class ReservationManager {
 
         return true;
     }
+    
+    _removeExpiredReservation(resourceId) {
+        this.reservations.delete(resourceId);
+    }
 
     _getActiveReservation(resourceId, now) {
         const reservation = this.reservations.get(resourceId);
 
-        return (reservation && reservation.expiryAt > now) ? reservation : null;
+        if (!reservation) return null;
+
+        if (reservation.expiryAt <= now) {
+            this._removeExpiredReservation(resourceId);
+
+            return null;
+        } 
+        
+        return reservation;
     }
 }
