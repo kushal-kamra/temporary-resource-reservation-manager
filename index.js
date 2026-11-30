@@ -140,7 +140,7 @@ class ReservationManager {
 
     _cleanupExpired(now) {
 
-        if (this.resMinHeap.heal.length > 2 * this.reservations.size) {
+        if (this.resMinHeap.heap.length > 2 * this.reservations.size) {
             this._rebuildHeap();
         }
 
